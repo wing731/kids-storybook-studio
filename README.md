@@ -39,7 +39,7 @@ kids-storybook-studio-dsh/
 把整个 `kids-storybook-studio-dsh` 目录复制到 DSH 的 skill 根目录（如 `~/.agents/skills/`），并重命名为 `kids-storybook-studio`（目录名与 skill name 一致）：
 
 ```powershell
-Copy-Item "D:\AI项目\dsh_project\kids-storybook-studio-dsh" "$env:USERPROFILE\.agents\skills\kids-storybook-studio" -Recurse -Force
+Copy-Item "<你的下载目录>\kids-storybook-studio" "$env:USERPROFILE\.agents\skills\kids-storybook-studio" -Recurse -Force
 ```
 
 ## 使用

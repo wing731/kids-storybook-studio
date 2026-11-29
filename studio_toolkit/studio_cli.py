@@ -37,7 +37,7 @@ CIRCUIT_BREAKER_HALT = 99
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # 工作区根：优先取环境变量 STUDIO_WORKSPACE_ROOT（可移植，不写死绝对路径），
 # 否则回退到「studio_toolkit 的上级目录」（即专家包所在工作区的根，如 <workspace>/）。
-# 用法：set STUDIO_WORKSPACE_ROOT=D:\AI项目\dsh_project\kids-storybook-studio 后再跑 CLI，
+# 用法：set STUDIO_WORKSPACE_ROOT=<你的专家包所在目录> 后再跑 CLI，
 # 或直接把专家包放在你要作为工作区根的目录下（series/ 会在该根下创建）。
 WORKSPACE_ROOT = os.environ.get("STUDIO_WORKSPACE_ROOT") or os.path.dirname(SCRIPT_DIR)
 SERIES_ROOT = os.path.join(WORKSPACE_ROOT, "series")
