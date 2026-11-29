@@ -1,0 +1,52 @@
+# Stage 2 · 美术定调（Visual Style Lock）—— agent-sop / RFC 2119 阶段模板
+
+## Overview
+
+本阶段唯一职责：把已过 Gate 1 的分镜，锁定为全片一致的画风前缀、负向词与角色/场景/道具锚点。
+上游输入边界：`{{series_bible_path}}`（画风权威）+ `{{upstream_manifest_path}}`（stage1 的 `storyboard.json`）。
+退出门禁：Gate 2A 通过，`style_lock.json` 落盘且与编译器产物一致。
+
+## Parameters
+
+| 参数 | 约束 | 说明 |
+|---|---|---|
+| `series_bible_path` | required | 画风前缀 / 负向词 / `character_asset_ids` 的唯一权威 |
+| `episode_dir` | required | 产物落其 `02_assets/` |
+| `upstream_manifest_path` | required | 上游 `storyboard.json` 路径，缺失即熔断 |
+| `aspect_ratio` | optional / default 取自 stage1 `channel_recommendation` | 不得与渠道诊断冲突 |
+
+## Steps
+
+### 1. 消费编译器产物
+
+先运行 `prompt_compiler.py`，产出 `02_assets/compiled_prompts.json`，再读取其中
+`shots[].nano_banana_prompt` 作为生图提示词。
+
+**Constraints:** You MUST 只消费 `compiled_prompts.json` 编译后的提示词，
+You MUST NOT 绕过编译器自由拼凑提示词或手写英文咒语与负向词。
+
+### 2. 锁定画风前缀与负向词
+
+从 bible `art_style` 硬读 `style_prefix_prompt` 与 `negative_prompt`，写入 `style_lock.json`。
+
+**Constraints:** You MUST 令画风前缀与 bible 字节一致（不改写、不翻译、不追加修饰），
+You MUST NOT 引入 bible 未授权的风格短语。
+
+### 3. 绑定角色与场景锚点
+
+按 `vis_char_ids` 确定性拼装参考图：在场角色原生资产 + 当前场景空镜 + 核心道具。
+
+**Constraints:** You MUST 使用 `asset:<name>` 原生资产引用；空角色奇观镜 `vis_char_ids=[]` 时
+You MUST NOT 挂任何角色资产；You MUST NOT 挂本地 `Char_*.png` 垫图绕过原生角色一致性。
+
+### 4. 写盘并提交 Gate 2A
+
+将 `style_lock.json` 写入 `{{episode_dir}}/02_assets/`，跑资产守卫后移交。
+
+**Constraints:** You MUST 通过 `SendMessage` 回传文件路径与守卫结果，You MUST NOT 跳过机检直接声称通过。
+
+## Troubleshooting
+
+1. **`compiled_prompts.json` 缺失或账实不符**：重跑 `prompt_compiler.py` 而非手写补丁；严禁自行补写提示词。
+2. **画风前缀命中禁用风格短语**：回 bible `art_style` 对齐，不得局部删除短语强行通过。
+3. **角色资产绑定 FAIL（本地 PNG 绕过 / 纯奇观镜挂角色）**：按报错 `shot_id` 修正参考图清单，不得改用垫图兜底。

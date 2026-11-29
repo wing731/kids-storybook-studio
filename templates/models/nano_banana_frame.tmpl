@@ -1,0 +1,18 @@
+# nano_banana_frame.tmpl —— 生首帧专用模板（确定性拼装顺序）
+# 渲染器：studio_toolkit/prompt_compiler.py（纯 str.replace，无 Jinja2）
+# 固定拼装顺序（严禁颠倒）：
+#   [1] Art Style Prefix  [2] Scene Environment & Lighting
+#   [3] Character Visual Anchor & Asset Binding Marker
+#   [4] t0_first_frame_onset  [5] Composition & Aspect Ratio  [6] Fixed Negative Guard
+
+{{art_style_prefix}}
+
+{{scene_environment_lighting}}
+
+{{character_visual_anchor}}
+
+{{t0_first_frame_onset}}
+
+{{composition_aspect_ratio}}
+
+Avoid: {{fixed_negative_guard}}

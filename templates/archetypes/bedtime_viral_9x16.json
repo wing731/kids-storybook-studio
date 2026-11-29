@@ -1,0 +1,44 @@
+{
+  "schema": "archetype/v1",
+  "archetype_id": "bedtime_viral_9x16",
+  "mode": "bedtime_story",
+  "aspect_ratio": "9:16",
+  "description": "睡前绘本 9:16 黄金留存骨架（通用，零 IP 词汇）。锁死关键视听节拍约束，供分镜创作前读取。",
+  "retention_beats": {
+    "opening_hook": {
+      "shot_id": "shot_01",
+      "frame_0_full_bright_high_contrast": true,
+      "audio_hook_onset_sec": 0.05,
+      "curiosity_question_onset_sec": 0.08,
+      "rule": "第 0 帧满亮高反差；0.05s 听觉钩子；0.08s 好奇提问，快速建立悬念。"
+    },
+    "no_walk_filler": {
+      "shot_id": "shot_02",
+      "forbid_pure_walk_transition": true,
+      "rule": "禁止纯走路过渡，第 2 镜须直接进入动作/互动，维持留存。"
+    },
+    "total_shot_count": {"min": 4, "max": 12},
+    "asl_window_sec": {"min": 3.0, "max": 7.5},
+    "ma_moment": {
+      "min_count": 1,
+      "is_ma_moment": true,
+      "rule": "至少 1 处留白呼吸镜（无台词，音乐/环境声留白），制造情绪余韵。"
+    },
+    "climax_spectacle": {
+      "central_spectacle_ratio_max": 0.20,
+      "point_light_bloom": "progressive",
+      "rule": "高潮镜点光源渐次绽放；首帧中央奇观占比 <= 0.20 留白，避免一眼剧透。"
+    },
+    "closing_shot": {
+      "low_contrast_warm_dark": true,
+      "rule": "尾镜低对比暖暗调收尾，配合片尾淡出，引导安静入睡。"
+    }
+  },
+  "composition_hard_constraints": {
+    "head_fade": "none",
+    "tail_fade_sec": 0.5,
+    "xfade_duration_sec": 0.333333,
+    "loudnorm_target_lufs": -16.0,
+    "frame_0_full_bright_gate": true
+  }
+}

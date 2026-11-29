@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "law": "Watercolor Sprite Sheet Law",
+  "law_zh": "高光粒子特效「真水彩精灵图」法则",
+  "effective_from": "2026-11-14",
+  "applies_to": "all_episodes / all_shots",
+  "owner": "2号·苏美术",
+  "consumer": "5号·郑合成",
+  "sprite_dir": "sprites",
+  "naming_convention": "sprites/<category>/<sprite_id>.png",
+  "factory_state_note": "专家包出厂时 sprites/ 故意为空。真实水彩透明 PNG 单体由 2号 按剧集产出后投放并登记；严禁以代码绘制的几何多边形/椭圆假精灵填充槽位。宁可保持 pending，由 5号 停合成上报 Gate 3，也不得伪造。",
+  "alpha_contract": {
+    "mode": "RGBA",
+    "background_alpha_max": 0,
+    "hard_rect_border": false,
+    "edge": "feathered / soft transition, pigment bleeding",
+    "halo": "no white / black / grey background halo"
+  },
+  "required_texture_flags": [
+    "paper_grain_present",
+    "bleeding_edge_present",
+    "detail_veins_present"
+  ],
+  "validation_thresholds": {
+    "background_alpha_tolerance": 8,
+    "min_soft_edge_ratio": 0.06,
+    "min_paper_grain_std": 3.0,
+    "min_high_frequency_energy": 1.0,
+    "note": "机检下限，非审美结论；人工亲审优先级更高。阈值调整须经 Gate 3 裁决并 append-only 留痕。"
+  },
+  "banned_geometric_primitives": [
+    "cv2.fillPoly",
+    "cv2.polylines",
+    "cv2.ellipse",
+    "cv2.circle",
+    "ImageDraw.polygon",
+    "ImageDraw.ellipse",
+    "ImageDraw.regular_polygon",
+    "<polygon",
+    "<ellipse",
+    "<circle"
+  ],
+  "banned_law_text": "严禁使用 OpenCV/PIL/SVG 几何图元直接手画矢量剪影图标；糊边不等于晕染边；纯色填充不等于水彩纸纹。",
+  "glow_carve_out": {
+    "allowed": "允许的细碎点状 bokeh 柔光晕，可作为光晕层用径向渐变/高斯模糊生成",
+    "forbidden": "不得充当粒子本体轮廓；不得用来画出叶片/花瓣/羽毛形状",
+    "required_marker": "# sprite-law:allow-glow",
+    "note": "guard 仅对该行豁免，且 Gate 3 须复核该调用确实位于光晕层"
+  },
+  "sprite_meta_schema": {
+    "id": "string, unique, snake_case",
+    "path": "string, relative to vfx_sprites/, e.g. sprites/leaf/leaf_goodnight_glow.png",
+    "category": "leaf | petal | feather | snow | mist | wind",
+    "md5": "string, 32 lowercase hex, computed from the PNG bytes",
+    "source": "watercolor_scan | ai_generated_with_real_paper_texture",
+    "author": "2号·苏美术",
+    "texture": {
+      "paper_grain_present": "boolean",
+      "bleeding_edge_present": "boolean",
+      "detail_veins_present": "boolean"
+    },
+    "alpha": {
+      "mode": "RGBA",
+      "background_alpha_max": 0,
+      "hard_rect_border": false
+    },
+    "human_review_verified": "boolean, 2号 人工亲审四指标结论",
+    "episode": "string, e.g. EP03"
+  },
+  "sprites": [],
+  "pending_slots": [
+    { "id": "leaf_glow", "category": "leaf", "need": "半透明发光叶片，带真实纸纹/晕染边/叶脉（由各项目按本集高光意象定义）" },
+    { "id": "leaf_autumn_small", "category": "leaf", "need": "小型落叶，带叶脉与色料沉积" },
+    { "id": "petal_soft", "category": "petal", "need": "花瓣单体，带花瓣脉与半透明边缘" },
+    { "id": "feather_soft", "category": "feather", "need": "鸟类羽毛，带羽枝细节" },
+    { "id": "snowflake_soft", "category": "snow", "need": "柔边雪花，非几何六角剪影" },
+    { "id": "mist_band_soft", "category": "mist", "need": "斜跨/横贯淡薄柔雾精灵，守自然主义无旋涡无白核" },
+    { "id": "mist_band_wind", "category": "wind", "need": "柔和风带柔雾精灵，横向慢流" }
+  ],
+  "toolchain": {
+    "validator": "watercolor_sprite_compositor.py :: assert_real_watercolor_sprite()",
+    "loader": "watercolor_sprite_compositor.py :: load_sprite_sheet()",
+    "compositor": "watercolor_sprite_compositor.py :: composite_watercolor_sprite()",
+    "guard": "geometric_silhouette_guard.py :: scan_paths() / CLI"
+  }
+}

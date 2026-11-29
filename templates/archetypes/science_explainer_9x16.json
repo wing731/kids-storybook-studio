@@ -1,0 +1,31 @@
+{
+  "schema": "archetype/v1",
+  "archetype_id": "science_explainer_9x16",
+  "mode": "science_explainer",
+  "aspect_ratio": "9:16",
+  "description": "科普绘本 9:16 快节奏骨架（通用，零 IP 词汇）。适配 two_beat_split 开篇反常识钩子。",
+  "retention_beats": {
+    "opening_hook": {
+      "opening_cut_mode": "two_beat_split",
+      "counterintuitive_hook": true,
+      "rule": "two_beat_split 开篇反常识钩子，先抛反直觉现象，再揭示答案。"
+    },
+    "visual_metaphor": {
+      "progressive_visual_metaphor": true,
+      "rule": "用可视化比喻逐步推进，每个比喻推进一层认知，避免平铺直叙。"
+    },
+    "closing_interaction": {
+      "interactive_question": true,
+      "rule": "收尾抛出互动提问，引导孩子思考或复述，提升完播与互动。"
+    },
+    "total_shot_count": {"min": 3, "max": 7},
+    "asl_window_sec": {"min": 2.5, "max": 6.0}
+  },
+  "composition_hard_constraints": {
+    "head_fade": "none",
+    "tail_fade_sec": 0.5,
+    "xfade_duration_sec": 0.333333,
+    "loudnorm_target_lufs": -16.0,
+    "frame_0_full_bright_gate": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "minimax_t2a/v1",
+  "model": "{{model}}",
+  "text": "{{text}}",
+  "voice_setting": {
+    "voice_id": "{{voice_id}}",
+    "speed": {{calibrated_speed}},
+    "vol": 1,
+    "pitch": {{pitch}}
+  },
+  "audio_setting": {
+    "sample_rate": 32000,
+    "bitrate": 128000,
+    "format": "mp3",
+    "channel": 1
+  }
+}

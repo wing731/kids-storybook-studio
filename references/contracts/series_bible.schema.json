@@ -1,0 +1,63 @@
+{
+  "schema": "series_bible/v1",
+  "required": ["series_id", "art_style", "voice_bindings"],
+  "properties": {
+    "series_id": {"type": "string"},
+    "series_name": {"type": "string"},
+    "mode": {"type": "string", "description": "开放式：bedtime_story|science_explainer|monster_fable|english_graded|... 任意绘本类型"},
+    "target_duration_range_sec": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "flow_project": {
+      "type": "object",
+      "properties": {
+        "flow_project_id": {"type": ["string", "null"]},
+        "flow_project_url": {"type": ["string", "null"]},
+        "singleton_locked": {"type": "boolean"}
+      }
+    },
+    "art_style": {
+      "type": "object",
+      "properties": {
+        "style_prefix_prompt": {"type": "string"},
+        "color_palette": {"type": "array", "items": {"type": "string"}},
+        "negative_prompt": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "opening_cut_mode": {"enum": ["smooth_chronological", "two_beat_split"]},
+    "audio_policy": {
+      "type": "object",
+      "properties": {
+        "bgm_mode": {"enum": ["veo_ambient", "global_bgm"]},
+        "bgm_path": {"type": "string"}
+      }
+    },
+    "voice_bindings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "voice_id": {"type": "string"},
+          "tts_engine": {"enum": ["minimax_t2a", "t2a"]},
+          "calibrated_speed": {"type": "number", "minimum": 0.75, "maximum": 1.50},
+          "speed": {"type": "number"},
+          "pitch": {"type": "integer", "minimum": -6, "maximum": 6, "description": "项目可配音高物理安全包络 [-6,+6] 整数；同类音色靠 pitch 区分角色的配方由项目 bible 授权"},
+          "vol": {"const": 1},
+          "calibration_mode": {"enum": ["locked_recipe", "auto_target"], "description": "locked_recipe=尊重项目锁定 speed/pitch 仅实测写回；auto_target=按 target_ms_per_char 反推 S_cal 并二次复测。未填且已显式锁定 speed 时默认 locked_recipe"},
+          "target_ms_per_char": {"type": "number", "minimum": 100, "maximum": 600, "description": "auto_target 模式下该角色的目标字速（ms/字），未配回退 CLI --target-ms-per-char"},
+          "safe_max_chars": {"type": "integer", "minimum": 1, "description": "校准器写回：该音色在 Veo 物理上限内的安全字数上限"},
+          "measured_ms_per_char": {"type": "number"},
+          "calibrated_at": {"type": "string"},
+          "calibration_test_md5": {"type": "string"}
+        },
+        "required": ["voice_id"],
+        "additionalProperties": true
+      }
+    },
+    "character_asset_ids": {"type": "object", "additionalProperties": {"type": "string"}},
+    "compliance_blacklist": {"type": "array", "items": {"type": "string"}},
+    "end_card_text": {"type": "string"},
+    "characters": {"type": "array", "items": {"type": "object"}},
+    "locations": {"type": ["array", "object"]},
+    "location_anchor_paths": {"type": "object", "additionalProperties": {"type": "string"}},
+    "props": {"type": "array", "items": {"type": "object"}}
+  }
+}

@@ -1,0 +1,54 @@
+# Stage 4 · 动画生成（Hybrid Generation）—— agent-sop / RFC 2119 阶段模板
+
+## Overview
+
+本阶段唯一职责：按 `editorial_timeline.json` 的帧预算生成各镜视频片段，产出 `clip_manifest.json`。
+上游输入边界：`{{series_bible_path}}` + `{{upstream_manifest_path}}`（`editorial_timeline.json` / `audio_manifest.json`）。
+退出门禁：Gate 3 通过，且 `verify-receipt` 校验锁单与回执一致。
+
+## Parameters
+
+| 参数 | 约束 | 说明 |
+|---|---|---|
+| `series_bible_path` | required | `flow_project` 单例锁与资产引用的唯一权威 |
+| `episode_dir` | required | 产物落其 `04_clips/` |
+| `upstream_manifest_path` | required | 上游 `editorial_timeline.json` / `audio_manifest.json` 路径 |
+| `auto_approve` | optional / default `false` | 未获人工批准时禁止任何扣积分调用 |
+
+## Steps
+
+### 1. 锁单先行
+
+跑 `studio_flow_driver.py plan-video` 生成 `flow_video_plan.json`，硬绑定各镜
+`first_frame_path` / `first_frame_md5` / `veo_i2v_prompt`。
+
+**Constraints:** You MUST 以锁单为唯一执行依据；You MUST NOT 在锁单缺失时点火。
+
+### 2. 核验单一 Flow 项目
+
+`flow_status` 核对当前项目 URL 是否命中 bible `flow_project.flow_project_url`。
+
+**Constraints:** You MUST 保持在 bible 指定的单例项目内；`singleton_locked` 为真时
+You MUST NOT 新建项目。
+
+### 3. 消费编译器提示词并批次提交
+
+读取 `compiled_prompts.json` 的 `shots[].veo_i2v_prompt`，对全部 `generative` 镜一次性提交。
+
+**Constraints:** You MUST 只消费编译器产出的 `veo_i2v_prompt`；You MUST NOT 手写英文咒语、
+负向词或去重规则（统一收口至 `prompt_compiler.py` + `veo_i2v.tmpl`）；
+You MUST NOT 重复点火同一镜（防双倍扣费）；H3 未批准时 You MUST NOT 调用任何扣积分工具。
+
+### 4. 轮询、回执校验与写盘
+
+只 `flow_wait` 轮询，报 `done` 未落盘时用免费 `flow_assets + flow_download` 拉回，
+完成后跑 `studio_flow_driver.py verify-receipt`，再落 `clip_manifest.json`。
+
+**Constraints:** You MUST 令 `clip_duration_ms >= target_audio_duration_ms`；
+高潮镜 You MUST NOT 退化为静态图推镜或纯文生图；You MUST NOT 伪造 `has_clean_native_sfx`。
+
+## Troubleshooting
+
+1. **`EXIT 99`（锁单与回执不一致 / 资产缺失）**：回到 Step 1 重出锁单或补齐资产，严禁手改回执。
+2. **音画时长不匹配（片段短于帧预算）**：按锁单重出该镜，严禁用拉长静止帧凑时长。
+3. **`fetch failed` / `502` 假故障**：先做 Node 直连健康检查，严禁盲发扣费工具重试。

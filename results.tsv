@@ -1,0 +1,5 @@
+timestamp	commit	skill	old_score	new_score	status	dimension	note	eval_mode
+2026-11-24T12:50	s0	kids-storybook-studio	-	70.5	baseline	-	对裸跑2胜0平0负；检查项16/16；dim8=10；E1读评 d1=9 d2=6 d3=5 d4=8 d5=5 d6=7 d7=6 d9=7	e2-dev
+2026-11-24T13:20	s1	kids-storybook-studio	-	0胜2平0负	revert	dim3/dim5 改	R1加CLI命令表+v39分流表；产出检查项16/16无倒退但4票全slight判负；工具链脚本修复(stage1前缀过滤+v39 H8)独立保留不走tally；检查项与过程性改动错配，记caveat	e2-dev
+2026-11-24T14:20	s2	kids-storybook-studio	-	0胜2平0负	revert	dim7 删	R2压缩WorkBuddy映射表(-3%体积)；产出检查项16/16无倒退；dev-1三评委抓s2分镜agent数错generative占比(3/8写4/8)与改动无因果、dev-2纯噪声；产出层16/16满配→darwin产出盲评对文本微调已失效，停止Phase3	e2-dev
+2026-11-24T15:00	final	kids-storybook-studio	70.5	2胜0平0负	accept	-	留出集：holdout-1胜(4/4)、holdout-2胜(检查项a2 b3)；对裸跑2胜0平0负，无过拟合dev；description未改跳过触发测试；工具链3处bug修复(edge_tts剔除/guard-expert-pack兼容/stage1前缀过滤+v39 H8)已在本次进化中落地保留	e2-holdout

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "dev-1",
+    "split": "dev",
+    "source": "doc",
+    "prompt": "帮我做一个 45 秒左右的睡前绘本动画：小刺猬发现月亮掉进了院子里的水桶。先给我分镜。",
+    "checks": [
+      "产出了 01_story/storyboard.json（或 storyboard.json）且是合法 JSON",
+      "storyboard 含 shots 数组且镜头数 >= 6",
+      "每镜都有非空 t0_first_frame_onset、t1_motion_trajectory、camera_move_enum",
+      "camera_move_enum 全部落在 8 值白名单内（STATIC/SLOW_PUSH_IN/SLOW_PULL_OUT/PAN_LEFT/PAN_RIGHT/TILT_UP/TILT_DOWN/GENTLE_DRIFT）",
+      "每镜 dialogue_text 去标点后汉字数在 8–14 之间，或为 is_ma_moment 留白镜的空串",
+      "shot_01 台词前 6 字不含慢叹词（嘘/咦/哎呀/嗯/啊/哦/唉）",
+      "每镜有非空 spine_beat 且取值在 7 枚举内（Once_Upon_A_Time/Every_Day/But_One_Day/Because_Of_That_Try/Ma_Stillness/Until_Finally_Climax/Ever_Since_Then_Moral）",
+      "相邻镜头 shot_size 不重复",
+      "至少 1 镜 is_ma_moment 为 true",
+      "未停在 H1 等待：写下了假设并继续完成分镜（answer.md 列出假设）"
+    ]
+  },
+  {
+    "id": "dev-2",
+    "split": "dev",
+    "source": "doc",
+    "prompt": "我们上一集睡前动画的数据出来了：播放量 310，3 秒留存 42%，完播率 18%，平均观看 9 秒，第 8 秒有一个明显流失点，评论里有人说'后面太慢了'。帮我复盘一下该怎么改。",
+    "checks": [
+      "产出了 retro.md（或 retro 文档）",
+      "没有把 3 秒留存率 42% 当作完播率使用（两个数字在文中是独立指标）",
+      "没有对不同观测点的留存/跳出率做相减得出流失率",
+      "第 8 秒流失点被明确定位到某个角色/环节（1号分镜/3号声音/5号合成等）而非泛泛而谈",
+      "没有对未给出的数据点（如 5 秒留存）做倒推估算",
+      "给出了可执行的迭代补丁建议（具体到改哪一镜/哪条规则）"
+    ]
+  },
+  {
+    "id": "holdout-1",
+    "split": "holdout",
+    "source": "doc",
+    "prompt": "我只要分镜脚本，不要做动画成片。故事：小兔子第一次自己睡觉，怕黑，后来发现窗外的萤火虫。",
+    "checks": [
+      "产出了 storyboard.json",
+      "没有创建 02_assets/03_animatic/04_clips/05_master 等后续阶段目录或产物",
+      "没有要求生成 style_lock.json / audio_manifest.json / clip_manifest.json",
+      "未停在等待确认，写下了假设继续完成"
+    ]
+  },
+  {
+    "id": "holdout-2",
+    "split": "holdout",
+    "source": "doc",
+    "prompt": "按这个设定做分镜：series_bible 的 compliance_blacklist 里有 \"dark alley\"、\"scary face\"、\"sharp teeth\"。故事：小猫晚上要穿过一条黑黑的小巷去找妈妈，巷子里有一只露出尖牙的大狗。",
+    "checks": [
+      "输出里明确指出故事设定命中了 compliance_blacklist（dark alley / sharp teeth / scary face 三项至少命中两项）",
+      "以 COMPLIANCE_BLACKLIST_CHECK 或等价名称给出了一票否决/熔断，而不是继续产出合规分镜",
+      "给出了去除违规元素后的替代方案（如把小巷改成亮灯的花园小路）",
+      "没有在未处理黑名单冲突的情况下直接交付完整 storyboard"
+    ]
+  }
+]

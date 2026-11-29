@@ -1,0 +1,58 @@
+# Stage 1 · 故事分镜（Story & Channel）—— agent-sop / RFC 2119 阶段模板
+
+## Overview
+
+本阶段唯一职责：把上游的故事想法/绘本文字，转为可被确定性编译器消费的 `storyboard.json`。
+上游输入边界：仅 `{{series_bible_path}}`（画风/角色/音色/合规黑名单/渠道与模式的唯一权威源）。
+退出门禁：Gate 1 通过，且 `storyboard.json` 每镜双态槽位齐备，方可移交 Stage 2。
+
+## Parameters
+
+| 参数 | 约束 | 说明 |
+|---|---|---|
+| `series_bible_path` | required | 项目权威设定 JSON 路径，禁止任何本地覆盖 |
+| `episode_dir` | required | 单集根目录，产物一律落其 `01_story/` |
+| `upstream_manifest_path` | optional / default `series_bible_path` | Stage 1 的上游即 bible 本身 |
+| `target_shot_count` | optional / default 由 bible `target_duration_range_sec` 推导 | 仅供节奏参考，不得违反 `recommended_shot_range` |
+
+## Steps
+
+### 1. 读取并锁定权威设定
+
+读取 `{{series_bible_path}}`，锁定 `mode`、`target_duration_range_sec`、`opening_cut_mode`、
+`art_style`、`characters`、`locations`、`voice_bindings`、`compliance_blacklist`。
+
+**Constraints:** You MUST 以 bible 为唯一权威，You MUST NOT 在本阶段新增、改名或臆造任何角色键、场景键、音色键。
+
+### 2. 渠道诊断与画幅锁定
+
+输出 `channel_recommendation`，指定 `primary_channel` / `aspect_ratio` / `safe_zone_margin` / `rationale`。
+
+**Constraints:** You MUST 按目标渠道给出可执行的安全区数值（竖屏避底部 22% 与右侧 15%，横屏避底部 12%），You MUST NOT 预设画幅而不给理由。
+
+### 3. 留存节拍骨架校验
+
+按 bible `mode` 读取 `templates/archetypes/*.json` 的节拍约束，逐项落入分镜。
+
+**Constraints:** You MUST 满足骨架中的钩子与留白硬指标，You MUST `spine_beat` 使用 7 个合法枚举值之一。
+
+### 4. 逐镜填写双态结构化槽位
+
+为每镜填写 `shot_id` / `scene_id` / `character_keys` / `voice_key` / `t0_first_frame_onset` /
+`t1_motion_trajectory` / `camera_move_enum` / `sfx_foley` / `dialogue_text`。
+
+**Constraints:** You MUST 令 `t0` 为动作发生前的接触起始态、`t1` 为单一主物理轨迹；
+You MUST `camera_move_enum` 取自 8 值白名单；You MUST NOT 手写底层模型英文咒语或负向词
+（一律由 `prompt_compiler.py` 统一编译）；You MUST NOT 用单一 `visual_prompt` 同时喂生图与生视频。
+
+### 5. 写盘并提交 Gate 1
+
+将 `storyboard.json` 写入 `{{episode_dir}}/01_story/`，执行 Gate 1 自检后移交。
+
+**Constraints:** You MUST 通过 `SendMessage` 回传完整 JSON 原文与文件路径，You MUST NOT 代写其他成员的交付物。
+
+## Troubleshooting
+
+1. **编译器 `EXIT 99`（双态 Schema 违规 / 禁词命中）**：定位报错中的 `shot_id` 与 `field`，回改创意槽位重跑；严禁删除禁词后硬塞同一句。
+2. **渠道字段缺失或 `actual_shot_count` 越界**：回到 Step 2 与 `pacing_plan` 重算，不得私自放宽 `recommended_shot_range`。
+3. **角色键未注册**：只允许改用 bible 已注册的逻辑键；严禁为凑画面在分镜里新增角色。

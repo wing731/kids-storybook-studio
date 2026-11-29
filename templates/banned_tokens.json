@@ -1,0 +1,42 @@
+{
+  "schema": "banned_tokens/v1",
+  "t0_forbidden_tokens": {
+    "description": "禁止出现在首帧生图槽位 t0_first_frame_onset 的「结果态/爆发粒子/文字渲染」词",
+    "tokens": [
+      "releases a shower",
+      "bursting out",
+      "floating text",
+      "subtitle",
+      "watermark",
+      "collage",
+      "split screen",
+      "already holding",
+      "final state",
+      "completed action",
+      "mid-air",
+      "exploding",
+      "sparkling burst",
+      "text overlay",
+      "caption"
+    ]
+  },
+  "t1_forbidden_tokens": {
+    "description": "禁止出现在单镜视频槽位 t1_motion_trajectory 的「切镜/蒙太奇/违背单镜物理」词",
+    "tokens": [
+      "cut to",
+      "scene change",
+      "montage",
+      "time-lapse",
+      "suddenly teleports",
+      "jump cut",
+      "dissolve to",
+      "fade to black",
+      "multiple scenes",
+      "crossfade",
+      "shot reverse shot",
+      "instantaneous change",
+      "warp",
+      "teleport"
+    ]
+  }
+}

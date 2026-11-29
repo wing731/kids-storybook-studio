@@ -1,0 +1,52 @@
+# Stage 5 · 母带合成（Mastering）—— agent-sop / RFC 2119 阶段模板
+
+## Overview
+
+本阶段唯一职责：把各镜片段套底为成片，做三轨混音、响度归一、字幕压制，产出 `final.mp4` 与 `qa_report.md`。
+上游输入边界：`{{series_bible_path}}` + `{{upstream_manifest_path}}`（`clip_manifest.json`）。
+退出门禁：Gate 4 通过，`verify-provenance` 哈希信任链全部成立，才允许交付。
+
+## Parameters
+
+| 参数 | 约束 | 说明 |
+|---|---|---|
+| `series_bible_path` | required | `audio_policy.bgm_mode` / `bgm_path` / 字卡文案的唯一权威 |
+| `episode_dir` | required | 产物落其 `05_master/` |
+| `upstream_manifest_path` | required | 上游 `clip_manifest.json` 路径 |
+| `bgm` | optional / default 由 `audio_policy.bgm_mode` 决定 | `veo_ambient` 不混 BGM；`global_bgm` 才允许 `--bgm` 混入 |
+| `ass` | optional | 字幕文件路径，缺省则按台词生成单行无标点字幕 |
+
+## Steps
+
+### 1. 素材账实核对
+
+核对 `clip_manifest.json` 各镜片段真实存在，且 MD5 与清单一致。
+
+**Constraints:** You MUST 拒绝任何缺失或哈希失配的片段；You MUST NOT 用其他镜或占位素材顶替。
+
+### 2. 三轨混音与母带合成
+
+执行 `studio_compositor.py --ep-dir <episode_dir> --bible <series_bible_path> --stage 5_master`，
+按 Track1 人声 0dB + Track2 Veo 原生 Foley 约 -13dB + 可选 Track3 BGM -18dB 合流。
+
+**Constraints:** You MUST 走标准合成引擎；You MUST NOT 现场手写 `build_stage5_*.py`；
+You MUST 令音画同步 `Δt ≈ 0`（容差 ≤1 帧）；You MUST NOT 二次叠烧字幕。
+
+### 3. 响度与码率封顶
+
+两遍 `loudnorm` 锁 `-16.0 ± 1.5 LUFS`，真峰值 `<= -1.0 dBTP`；1080p 输出锁 `-crf 18 -maxrate 14M -bufsize 28M`。
+
+**Constraints:** You MUST 实测而非估算响度；You MUST NOT 为压体积牺牲画质到不可交付水平。
+
+### 4. 溯源落盘与 Gate 4
+
+产出 `build_provenance.json`（喂入素材与成片真实 MD5），跑 `studio_cli.py verify-provenance`。
+
+**Constraints:** You MUST 令 7 文件哈希信任链 Fail-Closed 全部成立；
+You MUST NOT 伪造 `PASS`，You MUST 在任一链断裂时立即熔断上报。
+
+## Troubleshooting
+
+1. **`EXIT 99`（素材账实不符 / 溯源链断裂）**：回到 Step 1 重核片段与清单，严禁改哈希凑过。
+2. **`Δt` 超容差（>1 帧）**：用 `asetpts=N/SR/TB,apad,atrim` 重建采样时钟，严禁整体位移音轨凑同步。
+3. **响度越界或体积异常膨胀**：重跑两遍 `loudnorm` 并核 `maxrate/bufsize`，严禁静默交付不达标成片。

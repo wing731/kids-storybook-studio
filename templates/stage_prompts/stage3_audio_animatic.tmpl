@@ -1,0 +1,58 @@
+# Stage 3 · 配音与 Animatic（Audio-First Lock）—— agent-sop / RFC 2119 阶段模板
+
+## Overview
+
+本阶段唯一职责：以真实干声时长反推每镜帧预算，产出 `audio_manifest.json` 与 `editorial_timeline.json`。
+上游输入边界：`{{series_bible_path}}`（`voice_bindings` 与音色配方）+ `{{upstream_manifest_path}}`（stage1/stage2 产物）。
+退出门禁：Gate 2B（配音）+ Gate 2.5（Animatic）双通过，且账实哈希一致。
+
+## Parameters
+
+| 参数 | 约束 | 说明 |
+|---|---|---|
+| `series_bible_path` | required | `voice_bindings` 的 `speed` / `pitch` / `calibration_mode` / `target_ms_per_char` 唯一权威 |
+| `episode_dir` | required | 产物落其 `02_assets/` 与 `03_animatic/` |
+| `upstream_manifest_path` | required | 上游 `storyboard.json` 路径 |
+| `target_ms_per_char` | optional / default `260.0` | 仅对未自配该字段的角色生效，角色自配值优先 |
+
+## Steps
+
+### 1. Stage 0 音色预校准
+
+对每个实际使用的音色执行 `studio_tts.py --calibrate --bible <series_bible_path>`，按角色
+`calibration_mode` 路由：`locked_recipe` 尊重项目锁定配方仅实测写回，`auto_target` 按
+`target_ms_per_char` 反推语速并二次复测。
+
+**Constraints:** You MUST 在正式配音前完成校准并把 `calibrated_speed` / `measured_ms_per_char` /
+`safe_max_chars` 写回 bible；You MUST NOT 用全局默认字速覆盖项目已锁定的 `speed` 或 `pitch`；
+You MUST NOT 使用缺少合法 `calibrated_speed` 的音色进入配音。
+
+### 2. 消费编译器载荷合成干声
+
+读取 `{{episode_dir}}/02_assets/compiled_prompts.json` 中 `shots[].minimax_t2a_payload`，
+调用 `studio_tts.py --ep-dir <episode_dir> --bible <series_bible_path>` 生成干声。
+
+**Constraints:** You MUST 只消费编译器产出的 payload；You MUST 令 payload 的
+`voice_setting.pitch` 与 bible 授权值完全一致，不一致即 `EXIT 99`；
+You MUST NOT 现场手写任何配音脚本；You MUST NOT 切换未授权 TTS 引擎或音色。
+
+### 3. 锁帧与零重叠排版
+
+按锁槽公式 `locked_frames = max(ceil((vocal_ms + head_pad_ms + tail_pad_ms) / 41.667), floor(visual_target_sec * 24))`
+计算每镜帧数，累计生成 `editorial_timeline.json`。
+
+**Constraints:** You MUST 保证相邻镜 `in_frame` 严格大于前镜 `out_frame`（跨镜重叠 0ms）；
+`visual_led` 镜 You MUST NOT 用简短配音腰斩视觉奇观。
+
+### 4. 三轨声场电平与写盘
+
+按 Track1 人声 0dB / Track2 Veo 原生 Foley 约 -13dB / Track3 可选 BGM -18dB 落 `track_levels`。
+
+**Constraints:** You MUST 保证干声落盘且 `vocal_duration_ms > 0`（无台词留白镜除外）；
+You MUST NOT 用 `atempo` 等后处理改动原生语速。
+
+## Troubleshooting
+
+1. **`EXIT 99` 脱节（storyboard/bible/templates 哈希不匹配）**：重跑 `prompt_compiler.py` 重新编译，严禁手改 `compiled_prompts.json`。
+2. **音色超长（干声 > 7500ms 或 14 字预估越界）**：缩短台词或由人类总监调整锁定配方；严禁擅自提语速或换音色。
+3. **资产/音色漏挂或未注册**：改用 bible 已注册键；严禁临时编造音色或静默回退基准音色。
